@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Prediction History</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family:'Poppins',sans-serif; background:linear-gradient(to right,#d7e1ec, #ffffff); margin:0; }
+    .navbar {
+      width: 100%; box-sizing: border-box; background:#007bff; color:#fff;
+      display:flex; justify-content: space-between; align-items:center;
+      padding: 0 32px; height: 70px;
+    }
+    .navbar-left, .navbar-center, .navbar-right {
+      display:flex; align-items:center;
+    }
+    .navbar-left { gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; background: #fff; border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .navbar-brand {
+      color: #fff; font-size: 1.5rem; font-weight: bold; letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    .navbar-center {
+      flex: 1; justify-content: center; gap: 150px;
+    }
+    .navbar-center .active {
+      position: relative;
+      right: 120px;
+    }
+    .navbar-center a, .navbar-right a {
+      color: white; text-decoration: none; font-weight: 500;
+      padding: 7px 22px; border-radius: 4px;
+      font-size: 1rem; transition: background 0.2s;
+    }
+    .navbar-center a:hover, .navbar-right a:hover {
+      background: #007bff;
+    }
+    .navbar-right .logout {
+      background: #dc3545;
+    }
+    .navbar-right form button {
+      font-weight: 500;
+      padding: 7px 22px;
+      border-radius: 4px;
+      font-size: 1rem;
+      border: none;
+      background-color: #dc3545;
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .navbar-right form button:hover {
+      background-color: #b52a37;
+    }
+    .navbar-right form button{
+        padding: 10px;
+        position: relative;
+        right:40px;
+        background-color: #46a346;
+    }
+    .main-content {
+      max-width: 1200px; margin: 90px auto 0 auto; padding: 0 16px;
+    }
+    h1 { text-align: center; color: #333; margin-bottom: 30px; }
+    .button-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; padding: 0 10px;
+    }
+    .back-btn, .download-btn {
+      padding: 10px 20px; border-radius: 25px; text-decoration: none;
+      font-size: 14px; font-weight: 500;
+    }
+    .back-btn { background-color: #007bff; color: white; }
+    .back-btn:hover { background-color: #0056b3; }
+    .download-btn { background-color: green; color: white; }
+    .download-btn:hover { background-color: #0b7d0b; }
+    table {
+      width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1); background: #fff;
+    }
+    th, td {
+      padding: 15px 12px; text-align: center; border-bottom: 1px solid #ddd;
+      white-space: nowrap;
+    }
+    th {
+      background: #007bff; color: #fff; text-transform: uppercase; font-size: 14px;
+    }
+    tr:nth-child(even) { background: #f4f8fb; }
+    tr:hover { background: #e2f0ff; transition: 0.3s; }
+    @media (max-width: 900px) { .main-content { padding: 0 4px; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-left">
+      <div class="logo" title="CarWise PRO">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <ellipse cx="14" cy="18" rx="10" ry="5" fill="#007bff" />
+          <rect x="6" y="10" width="16" height="7" rx="3" fill="#20c997" />
+          <circle cx="9" cy="19" r="2" fill="#fff" />
+          <circle cx="19" cy="19" r="2" fill="#fff" />
+          <rect x="10" y="12" width="8" height="3" rx="1.5" fill="#fff" />
+        </svg>
+      </div>
+      <span class="navbar-brand">CarWise PRO</span>
+    </div>
+
+    <div class="navbar-center">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('history') }}" class="active">History</a>
+    </div>
+
+    <div class="navbar-right">
+      {% if session.admin %}
+      <form action="{{ url_for('clear_history') }}" method="post" style="display:inline;"
+            onsubmit="return confirm('Are you sure you want to clear all history? This cannot be undone.');">
+        <button type="submit">Clear Data</button>
+      </form>
+      {% endif %}
+      <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <h1>Prediction History</h1>
+    <div class="button-bar">
+      <a href="{{ url_for('index') }}" class="back-btn">⬅ Back to Prediction</a>
+      {% if session.admin %}
+      <a href="{{ url_for('download_csv') }}" class="download-btn">Download CSV</a>
+      {% endif %}
+    </div>
+    {% if records %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Model Name</th>
+            <th>Showroom Price (L)</th>
+            <th>KMs Driven</th>
+            <th>Owner</th>
+            <th>Fuel Type</th>
+            <th>Seller Type</th>
+            <th>Transmission</th>
+            <th>Car Age</th>
+            <th>Predicted Price (L)</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in records %}
+          <tr>
+            <td>{{ row[0] }}</td>   <!-- ID -->
+            <td>{{ row[1] }}</td>   <!-- Model Name -->
+            <td>{{ row[2] }}</td>   <!-- Showroom Price -->
+            <td>{{ row[3] }}</td>   <!-- KMs Driven -->
+            <td>{{ row[4] }}</td>   <!-- Owner -->
+            <td>{{ row[5] }}</td>   <!-- Fuel Type -->
+            <td>{{ row[6] }}</td>   <!-- Seller Type -->
+            <td>{{ row[7] }}</td>   <!-- Transmission -->
+            <td>{{ row[8] }}</td>   <!-- Car Age -->
+            <td style="color: green; font-weight:bold;">{{ row[9] }}</td> <!-- Predicted Price -->
+            <td>{{ row[10] }}</td>  <!-- Timestamp -->
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p style="text-align: center; font-size: 18px; color: red;">No prediction history available.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

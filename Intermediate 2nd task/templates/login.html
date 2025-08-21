@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Log In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea, #b18ad7);
+      font-family: 'Rubik', sans-serif;
+      margin: 0; 
+      height: 100vh;
+      display: flex; 
+      justify-content: center; 
+      align-items: center;
+      color: #333;
+    }
+    .login-container {
+      background: white;
+      border-radius: 25px;
+      padding: 2.5rem 3rem;
+      width: 350px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      animation: fadeInScale 0.5s ease forwards;
+    }
+    h2 {
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+      color: #333;
+      user-select: none;
+    }
+    select, input {
+      width: 100%;
+      padding: 12px;
+      margin: 0.6rem 0 1.2rem;
+      border-radius: 12px;
+      border: 1.8px solid #ddd;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+      user-select: none;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 8px rgba(102,126,234,0.4);
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-weight: 500;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+    button:hover {
+      background: linear-gradient(135deg,#764ba2, #667eea);
+      transform: translateY(-2px);
+    }
+    .credential-group {
+      text-align: left;
+      opacity: 1;
+      max-height: 160px;
+      overflow: hidden;
+      transition: opacity 0.4s ease, max-height 0.4s ease;
+    }
+    .credential-group.disabled {
+      opacity: 0;
+      max-height: 0;
+      pointer-events: none;
+      margin: 0;
+      padding: 0;
+    }
+    .alert {
+      background-color: #f8d7da;
+      color: #842029;
+      padding: 0.6rem 1rem;
+      margin-bottom: 1rem;
+      border-radius: 10px;
+      user-select: none;
+      font-size: 0.9rem;
+    }
+    @keyframes fadeInScale {
+      0% {opacity: 0; transform: scale(0.85);}
+      100% {opacity: 1; transform: scale(1);}
+    }
+    @media (max-width: 400px) {
+      .login-container {
+        width: 90vw;
+        padding: 1.5rem 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Log In</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <label for="login_type" style="font-weight: 500; user-select:none;">Login as</label>
+      <select id="login_type" name="login_type" aria-label="Select login type">
+        <option value="admin" selected>Admin</option>
+        <option value="user">User</option>
+      </select>
+
+      <div id="credential_fields" class="credential-group">
+        <input type="text" id="username" name="username" placeholder="Username" autocomplete="username" required aria-required="true" />
+        <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" required aria-required="true" />
+      </div>
+
+      <button type="submit">Log In</button>
+    </form>
+  </div>
+
+  <script>
+    const loginType = document.getElementById('login_type');
+    const credentials = document.getElementById('credential_fields');
+
+    function updateCredentialsVisibility() {
+      if (loginType.value === 'user') {
+        credentials.classList.add('disabled');
+        // Remove required attribute for user
+        credentials.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
+      } else {
+        credentials.classList.remove('disabled');
+        // Add required attribute for admin fields
+        credentials.querySelectorAll('input').forEach(input => input.setAttribute('required', 'true'));
+      }
+    }
+
+    loginType.addEventListener('change', updateCredentialsVisibility);
+    window.addEventListener('load', updateCredentialsVisibility);
+  </script>
+</body>
+</html>
